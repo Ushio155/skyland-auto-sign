@@ -78,6 +78,14 @@ def config_logger():
     requests.post = post
 
 
+def only_already_signed(logs: list) -> bool:
+    """多时段兜底用：若本次每个角色都只是「今日已签到」，说明本日早先的运行已签过，不必重复推送"""
+    if not logs:
+        return False
+    markers = ('重复签到', '已签到', '已领取', '今天已经签')
+    return all(any(m in line for m in markers) for line in logs)
+
+
 if __name__ == '__main__':
     config_logger()
 
@@ -86,7 +94,10 @@ if __name__ == '__main__':
     logging.info('=========starting==========')
     start_time = time.time()
     success, all_logs = start()
-    push.push(all_logs)
+    if only_already_signed(all_logs):
+        logging.info('本次所有角色今日均已签到，跳过重复推送')
+    else:
+        push.push(all_logs)
     end_time = time.time()
     logging.info(f'complete with {(end_time - start_time) * 1000} ms')
     logging.info('===========ending============')

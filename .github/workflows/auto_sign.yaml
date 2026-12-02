@@ -2,8 +2,13 @@
 name: Auto Sign
 on:
   schedule:
-    # 每天北京时间 01:00（GitHub Actions cron 为 UTC，17:00 UTC = 次日 01:00 CST）
+    # 每天北京时间 01:00 / 09:00 / 17:00 各触发一次。
+    # GitHub 的 cron 调度器近几个月延迟可达数小时到 20+ 小时，单点每天只跑一次容易「漏掉一整天」；
+    # 多点兜底后任意一次成功签到即可，重复运行会被 main.py 识别为「今日已签到」而跳过推送。
+    # （GitHub Actions cron 为 UTC：17:00 UTC = 次日 01:00 CST，01:00 UTC = 09:00 CST，09:00 UTC = 17:00 CST）
     - cron: '0 17 * * *'
+    - cron: '0 1 * * *'
+    - cron: '0 9 * * *'
   workflow_dispatch:
 jobs:
   build:
